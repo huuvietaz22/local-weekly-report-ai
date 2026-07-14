@@ -31,4 +31,21 @@ docker compose exec backend alembic upgrade head
 docker compose exec backend alembic downgrade 20260714_01
 ```
 
+## Giai đoạn 3
+
+Migration `20260714_03` thêm `document_types`, `documents`, `document_versions` và `document_tags`. PostgreSQL chỉ lưu metadata và đường dẫn tương đối; file binary nằm trên local storage.
+
+```mermaid
+erDiagram
+  DOCUMENT_TYPES ||--o{ DOCUMENTS : classifies
+  DEPARTMENTS ||--o{ DOCUMENTS : contains
+  PROJECTS ||--o{ DOCUMENTS : contains
+  USERS ||--o{ DOCUMENTS : uploads
+  DOCUMENTS ||--|{ DOCUMENT_VERSIONS : versions
+  DOCUMENTS ||--o{ DOCUMENT_TAGS : tagged
+  TAGS ||--o{ DOCUMENT_TAGS : assigned
+```
+
+Unique `(document_id, version_number)` chống trùng số phiên bản. Mỗi version lưu SHA-256, MIME, dung lượng, tên gốc và storage path tương đối. Soft delete không xóa file vật lý; archive là trạng thái độc lập.
+
 Downgrade chỉ dùng khi đã sao lưu và chủ động muốn bỏ toàn bộ dữ liệu 2B.

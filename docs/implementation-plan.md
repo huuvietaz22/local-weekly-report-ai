@@ -108,6 +108,15 @@ Nhật ký xác minh 2A:
 
 ### Giai đoạn 3 — Quản lý và xử lý tài liệu
 
+**Trạng thái ngày 14/07/2026:** Đã triển khai và kiểm chứng các luồng upload/quản lý tài liệu chính; chưa đóng hoàn toàn Giai đoạn 3 vì một số UI/test nâng cao còn thiếu. OCR, parser, queue xử lý và AI được loại khỏi lần này theo yêu cầu.
+
+- Migration `20260714_03`; local storage bind mount ngoài public; SHA-256 streaming và version locking.
+- API thật cho upload đơn/nhiều, filter, metadata, version, download/preview, soft delete/restore và archive.
+- RBAC kết hợp permission, project/department membership và confidentiality; download/preview chống IDOR.
+- UI tiếng Việt cho danh sách, kéo-thả/upload nhiều file, kết quả từng file và chi tiết/lịch sử version.
+- Đã kiểm chứng: backend Ruff/mypy, 18/18 pytest; frontend Prettier/ESLint/TypeScript, 12/12 Vitest và Next build; PostgreSQL ở `20260714_03`; upload/download PDF thật có SHA-256 trùng khớp.
+- Còn lại: form upload UI chưa nhập tags/source/ngày/mô tả; chưa có UI sửa metadata và quản trị document type; chưa có component test đầy đủ cho mọi trạng thái UI; chưa diễn tập downgrade trên bản sao DB; chưa có test ép lỗi rollback DB/storage và file 50 MB; progress chưa có phần trăm byte; audit log đầy đủ thuộc giai đoạn sau.
+
 Phạm vi: upload/version/soft delete, lưu file local an toàn, SHA-256, hàng đợi Redis, worker, parser PDF/DOCX/XLSX/PPTX/text/image, OCR và tiến độ job.
 
 Tiêu chí hoàn thành: định dạng và MIME được kiểm tra; không path traversal; xử lý lại/retry có giới hạn; nguồn trang/slide/sheet được lưu; test upload và pipeline đạt.

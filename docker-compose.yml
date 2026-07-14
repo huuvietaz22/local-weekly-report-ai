@@ -44,6 +44,12 @@ services:
       DEVELOPMENT_ADMIN_USERNAME: ${DEVELOPMENT_ADMIN_USERNAME:-admin}
       DEVELOPMENT_ADMIN_PASSWORD: ${DEVELOPMENT_ADMIN_PASSWORD:-Admin123!ChangeMe}
       DEVELOPMENT_ADMIN_EMAIL: ${DEVELOPMENT_ADMIN_EMAIL:-admin@example.com}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-50}
+      MAX_UPLOAD_FILES: ${MAX_UPLOAD_FILES:-10}
+      DOCUMENT_STORAGE_PATH: ${DOCUMENT_STORAGE_PATH:-/app/storage/documents}
+      ALLOWED_DOCUMENT_EXTENSIONS: ${ALLOWED_DOCUMENT_EXTENSIONS:-pdf,docx,xlsx,pptx,txt,md,csv,png,jpg,jpeg}
+    volumes:
+      - ./storage:/app/storage
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

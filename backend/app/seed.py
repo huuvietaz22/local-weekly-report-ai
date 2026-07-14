@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import selectinload
 
 from app.config import get_settings
-from app.models import Department, Permission, Project, ProjectMember, Role, Tag, User
+from app.models import Department, DocumentType, Permission, Project, ProjectMember, Role, Tag, User
 from app.security import hash_password
 
 PERMISSIONS = {
@@ -30,6 +30,15 @@ PERMISSIONS = {
     "projects.members.manage": "Quản lý thành viên dự án.",
     "tags.read": "Xem tags.",
     "tags.manage": "Quản lý tags.",
+    "documents.read": "Xem tai lieu duoc cap quyen.",
+    "documents.upload": "Tai tai lieu len.",
+    "documents.update": "Cap nhat metadata tai lieu.",
+    "documents.delete": "Xoa mem tai lieu.",
+    "documents.restore": "Khoi phuc tai lieu.",
+    "documents.download": "Tai xuong va xem truoc tai lieu.",
+    "documents.manage_versions": "Quan ly phien ban tai lieu.",
+    "document_types.read": "Xem loai tai lieu.",
+    "document_types.manage": "Quan ly loai tai lieu.",
 }
 
 ROLE_PERMISSIONS = {
@@ -47,6 +56,12 @@ ROLE_PERMISSIONS = {
         "projects.update",
         "projects.members.manage",
         "tags.read",
+        "documents.read",
+        "documents.upload",
+        "documents.update",
+        "documents.download",
+        "documents.manage_versions",
+        "document_types.read",
     },
     "Viewer": {
         "documents:read",
@@ -55,6 +70,9 @@ ROLE_PERMISSIONS = {
         "departments.read",
         "projects.read",
         "tags.read",
+        "documents.read",
+        "documents.download",
+        "document_types.read",
     },
 }
 
@@ -232,6 +250,18 @@ async def seed() -> None:
                             created_by=admin.id,
                         )
                     )
+        for code, name in (
+            ("REPORT", "Báo cáo"),
+            ("PLAN", "Kế hoạch"),
+            ("MINUTES", "Biên bản"),
+            ("DECISION", "Quyết định"),
+            ("OFFICIAL", "Công văn"),
+            ("TECHNICAL", "Tài liệu kỹ thuật"),
+        ):
+            if not await database.scalar(select(DocumentType.id).where(DocumentType.code == code)):
+                database.add(
+                    DocumentType(code=code, name=name, is_active=True, created_by=admin.id)
+                )
         await database.commit()
     await engine.dispose()
 

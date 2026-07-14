@@ -26,6 +26,9 @@ export function AppHeader() {
           <Link href="/projects">Dự án</Link>
         )}
         {permissions.has("tags.manage") && <Link href="/admin/tags">Tags</Link>}
+        {permissions.has("documents.read") && (
+          <Link href="/documents">Tài liệu</Link>
+        )}
         <Link href="/account">Tài khoản</Link>
         {isAdministrator && <Link href="/admin/users">Người dùng</Link>}
         <button

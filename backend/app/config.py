@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     development_admin_username: str = "admin"
     development_admin_password: str = "Admin123!ChangeMe"
     development_admin_email: str = "admin@example.com"
+    max_upload_size_mb: int = 50
+    max_upload_files: int = 10
+    document_storage_path: str = "storage/documents"
+    allowed_document_extensions: str = "pdf,docx,xlsx,pptx,txt,md,csv,png,jpg,jpeg"
     backend_cors_origins: list[AnyHttpUrl] = Field(
         default_factory=lambda: [AnyHttpUrl("http://localhost:3000")]
     )

@@ -61,4 +61,15 @@ Tên và slug duy nhất; slug được chuẩn hóa, màu dùng định dạng 
 
 ## Permission 2B
 
+## Tài liệu — Giai đoạn 3
+
+- `GET /documents`, `POST /documents/upload`, `POST /documents/upload-multiple`
+- `GET/PATCH/DELETE /documents/{id}`, `POST /documents/{id}/restore`
+- `POST /documents/{id}/archive`, `POST /documents/{id}/unarchive`
+- `GET/POST /documents/{id}/versions`, `GET /documents/{id}/versions/{version_id}`
+- `GET .../download`, `GET .../preview`
+- `GET/POST /document-types`, `PATCH/DELETE /document-types/{id}`, `POST .../restore`
+
+API không trả `storage_path`/`stored_filename`. Download/preview kiểm tra quyền và trả Content-Disposition an toàn, `nosniff`, CSP sandbox. Permission mới gồm `documents.*` theo thao tác và `document_types.read/manage`; Editor chỉ thao tác trong dự án được phân công, Viewer chỉ đọc/download.
+
 Administrator có toàn bộ quyền. Editor có quyền đọc phòng ban/tags, đọc dự án được phân công, tạo dự án và quản lý dự án khi là owner/manager/coordinator. Viewer chỉ đọc phòng ban, tags và dự án được phân công.

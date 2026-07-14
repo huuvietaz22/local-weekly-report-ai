@@ -119,3 +119,72 @@ export interface ProjectPage {
   items: Project[];
   meta: PageMeta;
 }
+
+export interface DocumentType {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface DocumentVersion {
+  id: string;
+  document_id: string;
+  version_number: number;
+  original_filename: string;
+  file_extension: string;
+  mime_type: string;
+  file_size: number;
+  sha256: string;
+  processing_status: string;
+  processing_error: string | null;
+  uploaded_by: string;
+  uploaded_at: string;
+  created_at: string;
+}
+export interface DocumentItem {
+  id: string;
+  title: string;
+  description: string | null;
+  document_type_id: string;
+  department_id: string | null;
+  project_id: string | null;
+  owner_id: string;
+  uploaded_by: string;
+  document_date: string | null;
+  source: string | null;
+  confidentiality_level: "public" | "internal" | "confidential" | "restricted";
+  status:
+    | "uploaded"
+    | "pending_processing"
+    | "processing"
+    | "processed"
+    | "processing_failed"
+    | "archived";
+  is_active: boolean;
+  document_type: DocumentType;
+  department: Department | null;
+  project: Project | null;
+  owner: UserSummary;
+  uploader: UserSummary;
+  current_version: DocumentVersion | null;
+  version_count: number;
+  tags: Tag[];
+  actions: {
+    can_update: boolean;
+    can_delete: boolean;
+    can_restore: boolean;
+    can_download: boolean;
+    can_manage_versions: boolean;
+  };
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface DocumentPage {
+  items: DocumentItem[];
+  meta: PageMeta;
+}

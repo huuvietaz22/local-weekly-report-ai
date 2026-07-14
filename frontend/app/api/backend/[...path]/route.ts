@@ -28,7 +28,7 @@ async function proxy(request: NextRequest, context: RouteContext) {
           ? undefined
           : await request.arrayBuffer(),
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(120_000),
     });
     const response = new NextResponse(await backendResponse.arrayBuffer(), {
       status: backendResponse.status,
@@ -39,6 +39,14 @@ async function proxy(request: NextRequest, context: RouteContext) {
     });
     for (const setCookie of backendResponse.headers.getSetCookie()) {
       response.headers.append("set-cookie", setCookie);
+    }
+    for (const name of [
+      "content-disposition",
+      "x-content-type-options",
+      "content-security-policy",
+    ]) {
+      const value = backendResponse.headers.get(name);
+      if (value) response.headers.set(name, value);
     }
     return response;
   } catch {
@@ -58,3 +66,4 @@ async function proxy(request: NextRequest, context: RouteContext) {
 export const GET = proxy;
 export const POST = proxy;
 export const PATCH = proxy;
+export const DELETE = proxy;

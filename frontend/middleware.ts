@@ -17,5 +17,6 @@ export const config = {
     "/admin/:path*",
     "/departments/:path*",
     "/projects/:path*",
+    "/documents/:path*",
   ],
 };

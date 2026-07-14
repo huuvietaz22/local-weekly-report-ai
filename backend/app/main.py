@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.auth_routes import router as auth_router
 from app.config import get_settings
 from app.department_routes import router as department_router
+from app.document_routes import router as document_router
+from app.document_type_routes import router as document_type_router
 from app.errors import AppError, app_error_handler, validation_error_handler
 from app.health import router as health_router
 from app.project_routes import router as project_router
@@ -47,3 +49,5 @@ app.include_router(user_router)
 app.include_router(department_router)
 app.include_router(project_router)
 app.include_router(tag_router)
+app.include_router(document_type_router)
+app.include_router(document_router)

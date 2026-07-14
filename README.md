@@ -43,4 +43,12 @@ npm test
 npm run build
 ```
 
+## Giai đoạn 3 — Upload và quản lý tài liệu
+
+File được lưu ngoài public tại `storage/documents/{year}/{month}/{document_id}/{version_id}/`. Backend kiểm tra extension, MIME/signature, giới hạn mặc định 50 MB/file và 10 file/lần, tính SHA-256 streaming, phát hiện checksum trùng và không ghi đè phiên bản cũ.
+
+Hỗ trợ PDF, DOCX, XLSX, PPTX, TXT, Markdown, CSV, PNG, JPG/JPEG. Preview trực tiếp hỗ trợ PDF, ảnh và TXT. Giai đoạn này không OCR, embedding hoặc AI.
+
+Cấu hình bằng `DOCUMENT_STORAGE_PATH`, `MAX_UPLOAD_SIZE_MB`, `MAX_UPLOAD_FILES` và `ALLOWED_DOCUMENT_EXTENSIONS` trong `.env`.
+
 Xem [cấu trúc database](docs/database.md) và [danh sách API](docs/api.md).

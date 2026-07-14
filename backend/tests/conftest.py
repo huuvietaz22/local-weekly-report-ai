@@ -38,6 +38,15 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
             "projects.members.manage",
             "tags.read",
             "tags.manage",
+            "documents.read",
+            "documents.upload",
+            "documents.update",
+            "documents.delete",
+            "documents.restore",
+            "documents.download",
+            "documents.manage_versions",
+            "document_types.read",
+            "document_types.manage",
         }
         permissions = {code: Permission(code=code, description=code) for code in permission_codes}
         admin_role = Role(
@@ -59,6 +68,12 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
                     "projects.update",
                     "projects.members.manage",
                     "tags.read",
+                    "documents.read",
+                    "documents.upload",
+                    "documents.update",
+                    "documents.download",
+                    "documents.manage_versions",
+                    "document_types.read",
                 )
             ],
         )
@@ -67,7 +82,15 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
             description="Xem",
             is_system=True,
             permissions=[
-                permissions[code] for code in ("departments.read", "projects.read", "tags.read")
+                permissions[code]
+                for code in (
+                    "departments.read",
+                    "projects.read",
+                    "tags.read",
+                    "documents.read",
+                    "documents.download",
+                    "document_types.read",
+                )
             ],
         )
         database.add_all(
