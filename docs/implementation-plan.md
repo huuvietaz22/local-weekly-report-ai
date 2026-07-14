@@ -135,6 +135,25 @@ Tiêu chí hoàn thành: định dạng và MIME được kiểm tra; không pat
 - Đã kiểm chứng PostgreSQL ở một Alembic head, 20/20 pytest và Docker worker nhận job thật.
 - 4B sẽ bổ sung extractor DOCX/XLSX/PPTX và OCR PDF scan; 4C sẽ bổ sung giao diện đầy đủ.
 
+#### Giai đoạn 4B — Extractor đa định dạng và OCR PDF theo trang
+
+**Trạng thái ngày 14/07/2026:** Đã triển khai backend và kiểm chứng bằng Docker test target.
+
+- Registry extractor tách biệt cho PDF, DOCX, XLSX, PPTX, TXT, Markdown, CSV và ảnh.
+- PDF phân loại text/scan/hỗn hợp theo từng trang, ưu tiên text layer và chỉ OCR trang cần thiết.
+- DOCX giữ đoạn/heading/bảng/header/footer; XLSX giữ sheet, hàng và vùng ô; PPTX giữ slide,
+  text shape, bảng và notes; Markdown giữ section; CSV tự nhận delimiter và encoding.
+- Tesseract chạy cục bộ `vie+eng`; không dùng AI, cloud, embedding hoặc tìm kiếm ngữ nghĩa.
+- Có giới hạn trang/pixel, Office ZIP entries/dung lượng giải nén, sheet/hàng/cột/ô và CSV;
+  lỗi được chuẩn hóa, không trả stack trace hay đường dẫn storage.
+- Worker hiện báo các bước phát hiện loại file, mở file, trích xuất, chuẩn hóa, chia chunk và lưu;
+  reprocess chỉ thay extraction/chunks cũ trong transaction sau khi trích xuất thành công.
+- API chunks trả metadata nguồn trang/slide/sheet/cell/paragraph/table. Không cần migration mới:
+  schema `20260714_04` của 4A đã có các cột này.
+- Đã kiểm chứng target test: Ruff format/lint, mypy strict và 25/25 pytest đạt, gồm fixture thật
+  cho PDF text, DOCX, XLSX, PPTX, TXT/Markdown/CSV và OCR ảnh. Giao diện đầy đủ để theo dõi,
+  xem nội dung/chunks và retry được giữ cho Giai đoạn 4C.
+
 Phạm vi: CRUD, assignee/dependency/evidence, import CSV/XLSX, list/Kanban/calendar/Gantt, cảnh báo hạn và phân quyền.
 
 Tiêu chí hoàn thành: validation ngày/trạng thái/tiến độ; import báo lỗi theo dòng; mọi màn hình dùng API thật và có loading/empty/error; test nghiệp vụ đạt.

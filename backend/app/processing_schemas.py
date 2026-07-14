@@ -51,6 +51,12 @@ class ChunkResponse(BaseModel):
     content: str
     source_type: str
     page_number: int | None
+    slide_number: int | None
+    sheet_name: str | None
+    cell_range: str | None
+    paragraph_index: int | None
+    table_index: int | None
+    metadata: dict[str, object]
     character_count: int
     word_count: int
     content_hash: str

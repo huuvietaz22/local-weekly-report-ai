@@ -1,5 +1,4 @@
 import asyncio
-import hashlib
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -8,8 +7,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import Settings, get_settings
+from app.extractors import ExtractorRegistry
+from app.extractors.base import ExtractionError, normalize_text, stable_hash
 from app.models import Document, DocumentChunk, DocumentExtraction, DocumentVersion, ProcessingJob
-from app.processing_extractors import ExtractionError, chunk_units, extract_file, normalize_text
+from app.processing_extractors import chunk_units
 
 
 async def _progress(database: AsyncSession, job: ProcessingJob, value: int, step: str) -> None:
@@ -47,16 +48,17 @@ async def process_job(
             path = _safe_path(settings, version.storage_path)
             if not path.is_file():
                 raise ExtractionError("FILE_NOT_FOUND", "Không tìm thấy file trong kho lưu trữ.")
+            await _progress(database, job, 10, "detecting_type")
             await _progress(database, job, 15, "opening_file")
-            result = extract_file(path, version.file_extension, settings)
-            await _progress(database, job, 45, "extracting_text")
-            raw_text = "\n\n".join(unit.content for unit in result.units)
-            normalized = normalize_text(raw_text)
-            await _progress(database, job, 60, "normalizing")
+            result = ExtractorRegistry(settings).extract(path, version.file_extension)
+            await _progress(database, job, 55, "extracting_text")
+            raw_text = result.raw_text
+            normalized = result.normalized_text
+            await _progress(database, job, 80, "normalizing")
             chunks = chunk_units(
                 result.units, settings.document_chunk_size, settings.document_chunk_overlap
             )
-            await _progress(database, job, 75, "chunking")
+            await _progress(database, job, 88, "chunking")
             existing_id = (
                 await database.execute(
                     select(DocumentExtraction.id).where(
@@ -76,22 +78,22 @@ async def process_job(
             extraction = DocumentExtraction(
                 document_id=document.id,
                 document_version_id=version.id,
-                extraction_method=result.method,
-                detected_language=None,
+                extraction_method=result.extraction_method,
+                detected_language=result.detected_language,
                 is_scanned=result.is_scanned,
                 page_count=result.page_count,
-                slide_count=None,
-                sheet_count=None,
+                slide_count=result.slide_count,
+                sheet_count=result.sheet_count,
                 total_characters=len(normalized),
                 total_words=len(normalized.split()),
                 raw_text=raw_text,
                 normalized_text=normalized,
-                content_hash=hashlib.sha256(normalized.encode()).hexdigest(),
+                content_hash=stable_hash(normalized),
                 status="completed",
-                extractor_version="4A.1",
+                extractor_version="4B.1",
                 ocr_engine=result.ocr_engine,
                 ocr_languages=settings.ocr_languages if result.ocr_engine else None,
-                confidence_score=None,
+                confidence_score=result.confidence_score,
                 processing_started_at=job.started_at or now,
                 processing_completed_at=now,
             )
@@ -108,21 +110,25 @@ async def process_job(
                         normalized_content=normalize_text(content),
                         source_type=unit.source_type,
                         page_number=unit.page_number,
-                        slide_number=None,
-                        sheet_name=None,
-                        cell_range=None,
-                        paragraph_index=None,
-                        table_index=None,
-                        source_metadata={},
+                        slide_number=unit.slide_number,
+                        sheet_name=unit.sheet_name,
+                        cell_range=unit.cell_range,
+                        paragraph_index=unit.paragraph_index,
+                        table_index=unit.table_index,
+                        source_metadata={
+                            **unit.metadata,
+                            "row_index": unit.row_index,
+                            "warnings": result.warnings,
+                        },
                         character_count=len(content),
                         word_count=len(content.split()),
-                        content_hash=hashlib.sha256(content.encode()).hexdigest(),
+                        content_hash=stable_hash(content),
                     )
                 )
             version.processing_status = "processed"
             version.processing_error = None
             document.status = "processed"
-            await _progress(database, job, 90, "saving")
+            await _progress(database, job, 95, "saving")
             job.status = "completed"
             job.progress = 100
             job.current_step = "completed"

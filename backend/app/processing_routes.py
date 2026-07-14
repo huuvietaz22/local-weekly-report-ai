@@ -249,6 +249,24 @@ async def get_chunks(
         .all()
     )
     return ChunkPage(
-        items=[ChunkResponse.model_validate(item, from_attributes=True) for item in items],
+        items=[
+            ChunkResponse(
+                id=item.id,
+                chunk_index=item.chunk_index,
+                content=item.content,
+                source_type=item.source_type,
+                page_number=item.page_number,
+                slide_number=item.slide_number,
+                sheet_name=item.sheet_name,
+                cell_range=item.cell_range,
+                paragraph_index=item.paragraph_index,
+                table_index=item.table_index,
+                metadata=item.source_metadata,
+                character_count=item.character_count,
+                word_count=item.word_count,
+                content_hash=item.content_hash,
+            )
+            for item in items
+        ],
         meta=page_meta(total, page, page_size),
     )

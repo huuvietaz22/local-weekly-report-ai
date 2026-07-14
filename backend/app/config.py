@@ -32,6 +32,15 @@ class Settings(BaseSettings):
     document_processing_timeout_seconds: int = 600
     document_chunk_size: int = 1500
     document_chunk_overlap: int = 200
+    pdf_scan_min_characters: int = 40
+    office_max_zip_entries: int = 5_000
+    office_max_uncompressed_mb: int = 500
+    xlsx_max_sheets: int = 50
+    xlsx_max_rows_per_sheet: int = 20_000
+    xlsx_max_columns: int = 500
+    xlsx_max_cells: int = 2_000_000
+    csv_max_rows: int = 100_000
+    csv_max_columns: int = 500
     backend_cors_origins: list[AnyHttpUrl] = Field(
         default_factory=lambda: [AnyHttpUrl("http://localhost:3000")]
     )
