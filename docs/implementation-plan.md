@@ -1,0 +1,119 @@
+# Kế hoạch triển khai Local Weekly Report AI
+
+## 1. Nguyên tắc và phạm vi
+
+- Xây dựng theo hướng local-first; tài liệu và dữ liệu không tự động rời khỏi mạng nội bộ.
+- Giao diện và tài liệu sử dụng tiếng Việt; mã nguồn, API và database dùng tên tiếng Anh.
+- Mỗi giai đoạn chỉ được đánh dấu hoàn thành khi mã nguồn thật, validation, kiểm thử và tài liệu liên quan đã được kiểm chứng.
+- OpenAI là tùy chọn và chỉ được gọi sau khi quản trị viên chủ động bật; hệ thống phải hoạt động khi không có AI.
+- Giai đoạn 1 không triển khai module nghiệp vụ, authentication, worker hay migration nghiệp vụ.
+
+## 2. Phụ thuộc giữa các giai đoạn
+
+```mermaid
+flowchart LR
+  P1[Nền tảng] --> P2[Danh tính và dữ liệu lõi]
+  P2 --> P3[Tài liệu và xử lý nền]
+  P2 --> P4[Timeline]
+  P3 --> P5[AI và tìm kiếm]
+  P4 --> P6[Báo cáo tuần]
+  P5 --> P6
+  P6 --> P7[Export và phê duyệt]
+  P2 --> P8[Vận hành và quản trị]
+  P7 --> P9[Hoàn thiện và nghiệm thu]
+  P8 --> P9
+```
+
+## 3. Các giai đoạn
+
+### Giai đoạn 1 — Nền tảng chạy được
+
+**Trạng thái:** Hoàn thành và đã kiểm chứng ngày 14/07/2026.
+
+Phạm vi:
+
+- Monorepo gồm `frontend`, `backend`, `infrastructure`, `scripts`, `storage`, `tests` và `docs`.
+- FastAPI có liveness, readiness và kiểm tra kết nối PostgreSQL/Redis thật.
+- Next.js, TypeScript và Tailwind CSS có trang tiếng Việt gọi API thật, thể hiện loading, success và error.
+- PostgreSQL có pgvector, Redis, persistent volumes và health check.
+- Docker Compose khởi động frontend, backend, PostgreSQL và Redis.
+- `.env.example` chỉ chứa cấu hình development an toàn, không chứa secret thật.
+- Unit/API test cho backend và component test cho frontend.
+
+Tiêu chí hoàn thành:
+
+- `docker compose config` hợp lệ.
+- Formatter, lint, type check và test của hai ứng dụng đều đạt.
+- `docker compose up -d --build` khởi động được bốn service và các health check đạt.
+- Truy cập frontend tại `http://localhost:3000`; frontend hiển thị trạng thái lấy từ backend.
+- `GET /api/health/live` trả HTTP 200; `GET /api/health` trả HTTP 200 khi PostgreSQL và Redis sẵn sàng, HTTP 503 nếu dependency lỗi.
+
+### Giai đoạn 2 — Danh tính và dữ liệu lõi
+
+Phạm vi: SQLAlchemy/Alembic, users, roles, permissions, departments, projects, đăng nhập local, session timeout, giới hạn đăng nhập sai, seed development và audit nền tảng.
+
+Tiêu chí hoàn thành: migration tiến/lùi được; ba vai trò được kiểm tra tại API và UI; mật khẩu hash an toàn; test authentication/authorization và IDOR đạt.
+
+### Giai đoạn 3 — Quản lý và xử lý tài liệu
+
+Phạm vi: upload/version/soft delete, lưu file local an toàn, SHA-256, hàng đợi Redis, worker, parser PDF/DOCX/XLSX/PPTX/text/image, OCR và tiến độ job.
+
+Tiêu chí hoàn thành: định dạng và MIME được kiểm tra; không path traversal; xử lý lại/retry có giới hạn; nguồn trang/slide/sheet được lưu; test upload và pipeline đạt.
+
+### Giai đoạn 4 — Timeline
+
+Phạm vi: CRUD, assignee/dependency/evidence, import CSV/XLSX, list/Kanban/calendar/Gantt, cảnh báo hạn và phân quyền.
+
+Tiêu chí hoàn thành: validation ngày/trạng thái/tiến độ; import báo lỗi theo dòng; mọi màn hình dùng API thật và có loading/empty/error; test nghiệp vụ đạt.
+
+### Giai đoạn 5 — AI Provider, tìm kiếm và trợ lý tài liệu
+
+Phạm vi: chế độ không AI, Ollama, OpenAI opt-in, chunk/embedding, PostgreSQL FTS/pgvector, RAG có trích nguồn và phát hiện mâu thuẫn.
+
+Tiêu chí hoàn thành: không gửi cloud khi chưa bật; secret không xuất hiện ở UI/log; structured output được backend validate; câu trả lời không đủ dữ liệu dùng thông báo bắt buộc; test provider và citation đạt.
+
+### Giai đoạn 6 — Báo cáo tuần
+
+Phạm vi: template, tạo báo cáo từ tài liệu/timeline, nguồn tham chiếu, editor, autosave, versioning, so sánh và workflow duyệt.
+
+Tiêu chí hoàn thành: tuần thứ Hai–Chủ nhật theo Asia/Ho_Chi_Minh; mọi kết luận có nguồn; dữ liệu mâu thuẫn cần xác minh; không ghi đè phần người dùng sửa; test tạo/sửa/duyệt đạt.
+
+### Giai đoạn 7 — Export
+
+Phạm vi: DOCX, PDF, XLSX, HTML/in; job nền; template, font tiếng Việt, header/footer, bảng và nguồn.
+
+Tiêu chí hoàn thành: file mở được và đúng nội dung; PDF tìm kiếm text; layout được kiểm tra; quyền tải file được kiểm tra tại API; test export đạt.
+
+### Giai đoạn 8 — Vận hành và quản trị
+
+Phạm vi: notification, scheduler, cấu hình, audit log đầy đủ, backup/restore, script Windows/Linux, profiles Ollama/MinIO, hardening và tài liệu vận hành.
+
+Tiêu chí hoàn thành: scheduler chỉ tạo bản nháp; backup có checksum và không chứa secret rõ; restore có xác nhận/backup an toàn; kiểm thử Docker trên Windows và Ubuntu đạt.
+
+### Giai đoạn 9 — Hoàn thiện và nghiệm thu
+
+Phạm vi: dashboard, accessibility/responsive, security review, performance, E2E các luồng chính, tài liệu người dùng/quản trị và diễn tập cài mới.
+
+Tiêu chí hoàn thành: toàn bộ 30 tiêu chí nghiệm thu trong `PROJECT_SPEC.md` có bằng chứng; không có lỗi console nghiêm trọng/API 500 trong E2E; README đủ cho máy sạch cài đặt.
+
+## 4. Nhật ký xác minh Giai đoạn 1
+
+Kết quả ngày 14/07/2026:
+
+- Đã tạo monorepo và bốn service Docker: frontend, backend, PostgreSQL/pgvector, Redis.
+- Backend: Ruff format đạt, Ruff lint đạt, mypy strict đạt, pytest 3/3 đạt trong Docker test stage.
+- Frontend: Prettier đạt, ESLint đạt, TypeScript đạt, Vitest 2/2 đạt, Next.js production build đạt.
+- `npm audit --audit-level=moderate`: 0 lỗ hổng sau khi nâng Next.js/Vitest và override PostCSS lên bản vá an toàn.
+- `docker compose config --quiet`: đạt.
+- `docker compose up -d --build`: đạt; PostgreSQL, Redis và backend healthy; frontend trả HTTP 200 và health proxy trả trạng thái `ok` cho PostgreSQL/Redis.
+- Migration không áp dụng trong giai đoạn này vì chưa có bảng nghiệp vụ; Alembic bắt đầu ở Giai đoạn 2.
+- Python không có trên host, nên kiểm tra backend được chạy trong image Python 3.12, đúng môi trường triển khai Docker.
+
+Lỗi đã phát hiện và sửa:
+
+- Chuẩn hóa biến `BACKEND_CORS_ORIGINS` thành JSON để Pydantic Settings đọc đúng trong container.
+- Sửa kiểu trả về dependency để vượt mypy strict.
+- Sửa pytest thu nhầm lifespan helper thành test.
+- Bổ sung cleanup DOM giữa các component test.
+- Nâng dependency có cảnh báo bảo mật và vá PostCSS transitive dependency.
+- Bỏ qua file `next-env.d.ts` do Next.js tự sinh khỏi ESLint.
