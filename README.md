@@ -23,3 +23,24 @@ Sau khi Docker chạy migration và seed, môi trường `development` có tài 
 Tài khoản này **chỉ dùng cho development** và bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên. Production không chạy seed development; mọi mật khẩu cấu hình cho môi trường thật bắt buộc phải khác giá trị mẫu và được quản lý ngoài repository.
 
 Các API xác thực và quản trị người dùng được mô tả tại [docs/api.md](docs/api.md).
+
+Giai đoạn 2B bổ sung phòng ban, dự án, thành viên dự án và tags. Sau seed development có thêm:
+
+- `editor` / `Editor123!ChangeMe`
+- `viewer` / `Viewer123!ChangeMe`
+
+Tất cả đều chỉ dùng trong development và bắt buộc đổi mật khẩu lần đầu.
+
+```powershell
+docker compose exec backend alembic upgrade head
+docker compose exec backend seed-development
+docker compose build backend
+Set-Location frontend
+npm run format
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Xem [cấu trúc database](docs/database.md) và [danh sách API](docs/api.md).

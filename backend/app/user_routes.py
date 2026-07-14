@@ -21,6 +21,8 @@ from app.auth_service import (
     to_user_response,
 )
 from app.dependencies import DatabaseSession
+from app.domain_schemas import UserSummary
+from app.domain_service import user_summary
 from app.errors import AppError
 from app.models import Role, User
 from app.security import hash_password
@@ -67,6 +69,20 @@ async def get_users(
         page=page,
         page_size=page_size,
     )
+
+
+@router.get("/users/directory", response_model=list[UserSummary])
+async def get_user_directory(
+    _reader: Annotated[User, Depends(require_permission("projects.read"))],
+    database: DatabaseSession,
+    search: Annotated[str | None, Query(max_length=100)] = None,
+) -> list[UserSummary]:
+    query = select(User).where(User.is_active.is_(True), User.is_locked.is_(False))
+    if search:
+        pattern = f"%{search.strip()}%"
+        query = query.where(User.full_name.ilike(pattern) | User.username.ilike(pattern))
+    users = (await database.scalars(query.order_by(User.full_name).limit(50))).all()
+    return [user_summary(user) for user in users]
 
 
 @router.post("/users", response_model=UserResponse, status_code=status.HTTP_201_CREATED)

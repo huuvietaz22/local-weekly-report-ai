@@ -35,3 +35,30 @@ Request thay đổi dữ liệu phải gửi `X-CSRF-Token` khớp cookie `csrf_
 ```
 
 API không trả password, password hash hoặc session token trong JSON và không ghi chúng vào log ứng dụng.
+
+## Phòng ban
+
+- `GET/POST /departments`, `GET/PATCH/DELETE /departments/{id}`
+- `POST /departments/{id}/restore`, `GET /departments/tree`
+- `GET /departments/{id}/members`, `GET /departments/{id}/projects`
+
+Danh sách hỗ trợ pagination, search, trạng thái, parent, sorting, active-only và dữ liệu đã xóa cho Administrator.
+
+## Dự án và thành viên
+
+- `GET/POST /projects`, `GET/PATCH/DELETE /projects/{id}`, `POST /projects/{id}/restore`
+- `GET/POST /projects/{id}/members`
+- `PATCH/DELETE /projects/{id}/members/{member_id}`, `POST .../restore`
+- `POST /projects/{id}/tags`, `DELETE /projects/{id}/tags/{tag_id}`
+
+Người không phải Administrator chỉ thấy dự án mình là thành viên. Owner, project manager hoặc coordinator được cập nhật dự án và thành viên; chỉ Administrator được xóa/khôi phục.
+
+## Tags
+
+- `GET/POST /tags`, `GET/PATCH/DELETE /tags/{id}`, `POST /tags/{id}/restore`
+
+Tên và slug duy nhất; slug được chuẩn hóa, màu dùng định dạng `#RRGGBB`.
+
+## Permission 2B
+
+Administrator có toàn bộ quyền. Editor có quyền đọc phòng ban/tags, đọc dự án được phân công, tạo dự án và quản lý dự án khi là owner/manager/coordinator. Viewer chỉ đọc phòng ban, tags và dự án được phân công.

@@ -11,6 +11,7 @@ export function AppHeader() {
   const isAdministrator = user?.roles.some(
     (role) => role.name === "Administrator",
   );
+  const permissions = new Set(user?.roles.flatMap((role) => role.permissions));
 
   return (
     <header className="app-header">
@@ -18,6 +19,13 @@ export function AppHeader() {
         Weekly Report AI
       </Link>
       <nav aria-label="Điều hướng chính">
+        {permissions.has("departments.read") && (
+          <Link href="/departments">Phòng ban</Link>
+        )}
+        {permissions.has("projects.read") && (
+          <Link href="/projects">Dự án</Link>
+        )}
+        {permissions.has("tags.manage") && <Link href="/admin/tags">Tags</Link>}
         <Link href="/account">Tài khoản</Link>
         {isAdministrator && <Link href="/admin/users">Người dùng</Link>}
         <button

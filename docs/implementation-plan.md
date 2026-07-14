@@ -75,6 +75,27 @@ Tiêu chí hoàn thành 2A:
 
 Phần còn lại của Giai đoạn 2 được tách thành 2B: departments, projects và audit log nền tảng.
 
+#### Giai đoạn 2B — Phòng ban, dự án, thành viên và tags
+
+**Trạng thái:** Đã triển khai và kiểm chứng các luồng chính ngày 14/07/2026; chưa đóng giai đoạn do test frontend theo từng màn hình, đo N+1 và diễn tập downgrade vẫn còn thiếu.
+
+- Migration mới độc lập `20260714_02`, không sửa migration 2A.
+- CRUD thật, tree/filter/pagination/soft delete cho phòng ban; validation vòng lặp và quan hệ đang sử dụng.
+- CRUD/filter/soft delete dự án; thành viên có lịch sử tham gia và vai trò; tags nhiều-nhiều.
+- RBAC backend kết hợp project membership để chống IDOR.
+- Giao diện tiếng Việt dùng API thật cho danh sách/form/chi tiết phòng ban, dự án, thành viên và tags.
+- Seed idempotent gồm 2 phòng ban, 2 dự án, 4 tags, Administrator, Editor và Viewer.
+
+Audit log đầy đủ vẫn thuộc Giai đoạn 8; 2B giữ các trường `created_by`/`updated_by` để sẵn sàng tích hợp, không tạo mock audit.
+
+Nhật ký xác minh 2B:
+
+- Backend Ruff/mypy đạt; pytest 16/16 đạt. Frontend Prettier/ESLint/TypeScript đạt; Vitest 8/8 và Next.js build đạt.
+- Migration PostgreSQL ở `20260714_02 (head)`; seed chạy lại idempotent thành công.
+- Dữ liệu development: 3 users, 2 departments, 2 projects, 5 project members, 4 tags và 20 permissions.
+- Docker Compose có PostgreSQL, Redis, backend và frontend healthy; OpenAPI và health API trả HTTP 200.
+- Quá trình tích hợp đã phát hiện và sửa lazy-load async cùng thành viên seed trùng khi Editor đồng thời là project owner.
+
 Nhật ký xác minh 2A:
 
 - Backend: Ruff format/lint đạt, mypy đạt, pytest 11/11 đạt trong Docker test stage.

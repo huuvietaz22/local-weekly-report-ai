@@ -23,15 +23,53 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
         await connection.run_sync(Base.metadata.create_all)
     factory = async_sessionmaker(engine, expire_on_commit=False)
     async with factory() as database:
-        permission = Permission(code="users:manage", description="Quản lý người dùng")
+        permission_codes = {
+            "users:manage",
+            "departments.read",
+            "departments.create",
+            "departments.update",
+            "departments.delete",
+            "departments.restore",
+            "projects.read",
+            "projects.create",
+            "projects.update",
+            "projects.delete",
+            "projects.restore",
+            "projects.members.manage",
+            "tags.read",
+            "tags.manage",
+        }
+        permissions = {code: Permission(code=code, description=code) for code in permission_codes}
         admin_role = Role(
             name="Administrator",
             description="Quản trị",
             is_system=True,
-            permissions=[permission],
+            permissions=list(permissions.values()),
         )
-        editor_role = Role(name="Editor", description="Biên tập", is_system=True)
-        viewer_role = Role(name="Viewer", description="Xem", is_system=True)
+        editor_role = Role(
+            name="Editor",
+            description="Biên tập",
+            is_system=True,
+            permissions=[
+                permissions[code]
+                for code in (
+                    "departments.read",
+                    "projects.read",
+                    "projects.create",
+                    "projects.update",
+                    "projects.members.manage",
+                    "tags.read",
+                )
+            ],
+        )
+        viewer_role = Role(
+            name="Viewer",
+            description="Xem",
+            is_system=True,
+            permissions=[
+                permissions[code] for code in ("departments.read", "projects.read", "tags.read")
+            ],
+        )
         database.add_all(
             [
                 User(

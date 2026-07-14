@@ -9,8 +9,11 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.auth_routes import router as auth_router
 from app.config import get_settings
+from app.department_routes import router as department_router
 from app.errors import AppError, app_error_handler, validation_error_handler
 from app.health import router as health_router
+from app.project_routes import router as project_router
+from app.tag_routes import router as tag_router
 from app.user_routes import router as user_router
 
 
@@ -35,9 +38,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[str(origin).rstrip("/") for origin in settings.backend_cors_origins],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "X-CSRF-Token"],
 )
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(user_router)
+app.include_router(department_router)
+app.include_router(project_router)
+app.include_router(tag_router)

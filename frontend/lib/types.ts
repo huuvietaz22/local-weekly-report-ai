@@ -30,3 +30,92 @@ export interface UsersPage {
 export interface ApiErrorBody {
   error: { code: string; message: string; details: unknown };
 }
+
+export interface PageMeta {
+  total: number;
+  page: number;
+  page_size: number;
+  pages: number;
+}
+export interface UserSummary {
+  id: string;
+  username: string;
+  full_name: string;
+  email: string | null;
+}
+export interface Department {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  parent_id: string | null;
+  manager_id: string | null;
+  manager: UserSummary | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  is_active: boolean;
+  member_count: number;
+  project_count: number;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface DepartmentNode extends Department {
+  children: DepartmentNode[];
+}
+export interface DepartmentPage {
+  items: Department[];
+  meta: PageMeta;
+}
+export interface Tag {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  color: string;
+  is_active: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface TagPage {
+  items: Tag[];
+  meta: PageMeta;
+}
+export interface ProjectMember {
+  id: string;
+  user: UserSummary;
+  project_role: "manager" | "coordinator" | "member" | "viewer";
+  joined_at: string;
+  left_at: string | null;
+  is_active: boolean;
+}
+export interface Project {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  department_id: string;
+  owner_id: string;
+  department: Department;
+  owner: UserSummary;
+  start_date: string;
+  end_date: string | null;
+  actual_end_date: string | null;
+  priority: "low" | "medium" | "high" | "urgent";
+  status: "planned" | "active" | "on_hold" | "completed" | "cancelled";
+  progress: number;
+  budget: string | null;
+  is_active: boolean;
+  members: ProjectMember[];
+  member_count: number;
+  tags: Tag[];
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface ProjectPage {
+  items: Project[];
+  meta: PageMeta;
+}
