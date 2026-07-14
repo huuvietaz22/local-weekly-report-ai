@@ -54,6 +54,37 @@ Phạm vi: SQLAlchemy/Alembic, users, roles, permissions, departments, projects,
 
 Tiêu chí hoàn thành: migration tiến/lùi được; ba vai trò được kiểm tra tại API và UI; mật khẩu hash an toàn; test authentication/authorization và IDOR đạt.
 
+#### Giai đoạn 2A — Authentication, users, roles và permissions
+
+**Trạng thái:** Hoàn thành và đã kiểm chứng ngày 14/07/2026.
+
+Phạm vi đã triển khai:
+
+- Alembic và các bảng `users`, `roles`, `permissions`, `user_roles`, `role_permissions`, `auth_sessions`.
+- Seed development idempotent cho Administrator, Editor, Viewer và tài khoản Administrator bắt buộc đổi mật khẩu lần đầu.
+- Argon2, opaque session lưu dạng hash, cookie HttpOnly, CSRF, thời hạn session, giới hạn đăng nhập sai và khóa tạm thời.
+- API đăng nhập/đăng xuất/tài khoản/đổi mật khẩu và quản trị người dùng có RBAC tại backend.
+- Giao diện tiếng Việt cho đăng nhập, tài khoản, đổi mật khẩu và quản trị người dùng, gồm loading/empty/error/validation/thông báo kết quả.
+
+Tiêu chí hoàn thành 2A:
+
+- Migration chạy trên PostgreSQL hiện hữu mà không xóa volume hoặc dữ liệu.
+- Seed chạy lặp lại an toàn và không chạy khi `APP_ENV` khác `development`.
+- Các trường hợp xác thực/phân quyền bắt buộc đạt pytest; frontend đạt format, lint, type check, test và production build.
+- Bốn container healthy; đăng nhập thật qua frontend proxy và API quản trị được kiểm chứng.
+
+Phần còn lại của Giai đoạn 2 được tách thành 2B: departments, projects và audit log nền tảng.
+
+Nhật ký xác minh 2A:
+
+- Backend: Ruff format/lint đạt, mypy đạt, pytest 11/11 đạt trong Docker test stage.
+- Frontend: Prettier, ESLint, TypeScript đạt; Vitest 2/2 và Next.js production build đạt.
+- `docker compose config --quiet` và `docker compose up -d --build` đạt; bốn container healthy, volume PostgreSQL/Redis hiện hữu được giữ nguyên.
+- Alembic ở revision `20260714_01 (head)`; seed chạy lặp lại an toàn, có 3 role, 7 permission và 1 tài khoản development; password hash dùng Argon2.
+- Đăng nhập thật bằng tài khoản development trả HTTP 200, role Administrator, `must_change_password=true`, cookie session/CSRF; response không chứa token.
+- Frontend `/login` trả HTTP 200 và proxy health xác nhận PostgreSQL/Redis đều `ok`.
+- Log backend/frontend không chứa password hoặc token trong phạm vi đã rà soát.
+
 ### Giai đoạn 3 — Quản lý và xử lý tài liệu
 
 Phạm vi: upload/version/soft delete, lưu file local an toàn, SHA-256, hàng đợi Redis, worker, parser PDF/DOCX/XLSX/PPTX/text/image, OCR và tiến độ job.
