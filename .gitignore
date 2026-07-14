@@ -1,0 +1,63 @@
+# Secrets
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+!.env.example
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local data
+storage/documents/*
+storage/exports/*
+storage/backups/*
+storage/temp/*
+storage/logs/*
+
+!storage/documents/.gitkeep
+!storage/exports/.gitkeep
+!storage/backups/.gitkeep
+!storage/temp/.gitkeep
+!storage/logs/.gitkeep
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
