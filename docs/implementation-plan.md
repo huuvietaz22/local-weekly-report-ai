@@ -123,6 +123,18 @@ Tiêu chí hoàn thành: định dạng và MIME được kiểm tra; không pat
 
 ### Giai đoạn 4 — Timeline
 
+#### Giai đoạn 4A — Nền tảng xử lý tài liệu bất đồng bộ
+
+**Trạng thái ngày 14/07/2026:** Đã triển khai và kiểm chứng luồng tối thiểu.
+
+- RQ worker kết nối Redis, dùng chung local storage với backend và retry hữu hạn.
+- Migration `20260714_04` tạo `processing_jobs`, `document_extractions`, `document_chunks`.
+- Pipeline có tiến trình thật, trích xuất TXT/Markdown/CSV, PDF text và OCR ảnh bằng
+  Tesseract `vie+eng`; reprocess thay thế extraction/chunks trong transaction.
+- API enqueue, trạng thái job, trạng thái version, nội dung và chunks có RBAC/IDOR.
+- Đã kiểm chứng PostgreSQL ở một Alembic head, 20/20 pytest và Docker worker nhận job thật.
+- 4B sẽ bổ sung extractor DOCX/XLSX/PPTX và OCR PDF scan; 4C sẽ bổ sung giao diện đầy đủ.
+
 Phạm vi: CRUD, assignee/dependency/evidence, import CSV/XLSX, list/Kanban/calendar/Gantt, cảnh báo hạn và phân quyền.
 
 Tiêu chí hoàn thành: validation ngày/trạng thái/tiến độ; import báo lỗi theo dòng; mọi màn hình dùng API thật và có loading/empty/error; test nghiệp vụ đạt.

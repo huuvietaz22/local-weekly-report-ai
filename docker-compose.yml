@@ -48,6 +48,16 @@ services:
       MAX_UPLOAD_FILES: ${MAX_UPLOAD_FILES:-10}
       DOCUMENT_STORAGE_PATH: ${DOCUMENT_STORAGE_PATH:-/app/storage/documents}
       ALLOWED_DOCUMENT_EXTENSIONS: ${ALLOWED_DOCUMENT_EXTENSIONS:-pdf,docx,xlsx,pptx,txt,md,csv,png,jpg,jpeg}
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-vie+eng}
+      OCR_DPI: ${OCR_DPI:-300}
+      OCR_TIMEOUT_SECONDS: ${OCR_TIMEOUT_SECONDS:-120}
+      OCR_MAX_PAGES: ${OCR_MAX_PAGES:-50}
+      OCR_MAX_IMAGE_PIXELS: ${OCR_MAX_IMAGE_PIXELS:-40000000}
+      DOCUMENT_PROCESSING_MAX_RETRIES: ${DOCUMENT_PROCESSING_MAX_RETRIES:-3}
+      DOCUMENT_PROCESSING_TIMEOUT_SECONDS: ${DOCUMENT_PROCESSING_TIMEOUT_SECONDS:-600}
+      DOCUMENT_CHUNK_SIZE: ${DOCUMENT_CHUNK_SIZE:-1500}
+      DOCUMENT_CHUNK_OVERLAP: ${DOCUMENT_CHUNK_OVERLAP:-200}
     volumes:
       - ./storage:/app/storage
     ports:
@@ -60,6 +70,33 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
+    networks: [internal]
+
+  worker:
+    build: ./backend
+    command: ["rq", "worker", "document-processing", "--url", "redis://redis:6379/0"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      DOCUMENT_STORAGE_PATH: ${DOCUMENT_STORAGE_PATH:-/app/storage/documents}
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-vie+eng}
+      OCR_DPI: ${OCR_DPI:-300}
+      OCR_TIMEOUT_SECONDS: ${OCR_TIMEOUT_SECONDS:-120}
+      OCR_MAX_PAGES: ${OCR_MAX_PAGES:-50}
+      OCR_MAX_IMAGE_PIXELS: ${OCR_MAX_IMAGE_PIXELS:-40000000}
+      DOCUMENT_PROCESSING_MAX_RETRIES: ${DOCUMENT_PROCESSING_MAX_RETRIES:-3}
+      DOCUMENT_PROCESSING_TIMEOUT_SECONDS: ${DOCUMENT_PROCESSING_TIMEOUT_SECONDS:-600}
+      DOCUMENT_CHUNK_SIZE: ${DOCUMENT_CHUNK_SIZE:-1500}
+      DOCUMENT_CHUNK_OVERLAP: ${DOCUMENT_CHUNK_OVERLAP:-200}
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      backend: { condition: service_healthy }
     restart: unless-stopped
     networks: [internal]
 

@@ -47,6 +47,8 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
             "documents.manage_versions",
             "document_types.read",
             "document_types.manage",
+            "document_processing.read",
+            "document_processing.run",
         }
         permissions = {code: Permission(code=code, description=code) for code in permission_codes}
         admin_role = Role(
@@ -74,6 +76,8 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
                     "documents.download",
                     "documents.manage_versions",
                     "document_types.read",
+                    "document_processing.read",
+                    "document_processing.run",
                 )
             ],
         )
@@ -90,6 +94,7 @@ async def database_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
                     "documents.read",
                     "documents.download",
                     "document_types.read",
+                    "document_processing.read",
                 )
             ],
         )

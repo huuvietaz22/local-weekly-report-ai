@@ -39,6 +39,8 @@ PERMISSIONS = {
     "documents.manage_versions": "Quan ly phien ban tai lieu.",
     "document_types.read": "Xem loai tai lieu.",
     "document_types.manage": "Quan ly loai tai lieu.",
+    "document_processing.read": "Xem ket qua xu ly tai lieu.",
+    "document_processing.run": "Khoi dong va xu ly lai tai lieu.",
 }
 
 ROLE_PERMISSIONS = {
@@ -62,6 +64,8 @@ ROLE_PERMISSIONS = {
         "documents.download",
         "documents.manage_versions",
         "document_types.read",
+        "document_processing.read",
+        "document_processing.run",
     },
     "Viewer": {
         "documents:read",
@@ -73,6 +77,7 @@ ROLE_PERMISSIONS = {
         "documents.read",
         "documents.download",
         "document_types.read",
+        "document_processing.read",
     },
 }
 

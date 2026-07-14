@@ -1,5 +1,20 @@
 # Local Weekly Report AI
 
+## Xử lý tài liệu nền (Giai đoạn 4A)
+
+Docker Compose có service `worker` dùng RQ/Redis và chung volume `storage` với backend. Image
+cài Tesseract cùng dữ liệu ngôn ngữ `vie+eng`. Pipeline 4A trích xuất TXT/Markdown/CSV,
+PDF có lớp text và OCR ảnh PNG/JPG/JPEG; DOCX/XLSX/PPTX và OCR PDF scan thuộc 4B.
+
+```powershell
+docker compose run --rm backend alembic upgrade head
+docker compose up -d --build backend worker frontend
+docker compose logs worker --tail 100
+```
+
+Các giới hạn OCR/chunk/retry được cấu hình bằng nhóm biến `OCR_*` và
+`DOCUMENT_PROCESSING_*` trong `.env.example`. Không có dữ liệu nào được gửi lên cloud.
+
 Ứng dụng local-first để quản lý tài liệu công việc, timeline và tổng hợp báo cáo tuần. Repository hiện đang ở Giai đoạn 1: nền tảng FastAPI, Next.js, PostgreSQL/pgvector và Redis.
 
 ## Chạy bằng Docker

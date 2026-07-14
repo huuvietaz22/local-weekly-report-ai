@@ -14,6 +14,7 @@ from app.document_routes import router as document_router
 from app.document_type_routes import router as document_type_router
 from app.errors import AppError, app_error_handler, validation_error_handler
 from app.health import router as health_router
+from app.processing_routes import router as processing_router
 from app.project_routes import router as project_router
 from app.tag_routes import router as tag_router
 from app.user_routes import router as user_router
@@ -51,3 +52,4 @@ app.include_router(project_router)
 app.include_router(tag_router)
 app.include_router(document_type_router)
 app.include_router(document_router)
+app.include_router(processing_router)

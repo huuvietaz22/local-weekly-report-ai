@@ -22,6 +22,16 @@ class Settings(BaseSettings):
     max_upload_files: int = 10
     document_storage_path: str = "storage/documents"
     allowed_document_extensions: str = "pdf,docx,xlsx,pptx,txt,md,csv,png,jpg,jpeg"
+    ocr_enabled: bool = True
+    ocr_languages: str = "vie+eng"
+    ocr_dpi: int = 300
+    ocr_timeout_seconds: int = 120
+    ocr_max_pages: int = 50
+    ocr_max_image_pixels: int = 40_000_000
+    document_processing_max_retries: int = 3
+    document_processing_timeout_seconds: int = 600
+    document_chunk_size: int = 1500
+    document_chunk_overlap: int = 200
     backend_cors_origins: list[AnyHttpUrl] = Field(
         default_factory=lambda: [AnyHttpUrl("http://localhost:3000")]
     )

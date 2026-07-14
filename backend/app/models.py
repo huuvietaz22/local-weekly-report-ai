@@ -3,6 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     Column,
     Date,
@@ -304,3 +305,93 @@ class DocumentVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     document: Mapped[Document] = relationship(back_populates="versions", foreign_keys=[document_id])
     uploader: Mapped[User] = relationship(foreign_keys=[uploaded_by], lazy="selectin")
+
+
+class ProcessingJob(TimestampMixin, Base):
+    __tablename__ = "processing_jobs"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    job_type: Mapped[str] = mapped_column(String(50), index=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    progress: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    current_step: Mapped[str] = mapped_column(String(50))
+    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
+    queued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_code: Mapped[str | None] = mapped_column(String(80))
+    error_message: Mapped[str | None] = mapped_column(String(500))
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+
+
+class DocumentExtraction(TimestampMixin, Base):
+    __tablename__ = "document_extractions"
+    __table_args__ = (
+        UniqueConstraint("document_version_id", name="uq_extractions_document_version"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True
+    )
+    extraction_method: Mapped[str] = mapped_column(String(50))
+    detected_language: Mapped[str | None] = mapped_column(String(30))
+    is_scanned: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    slide_count: Mapped[int | None] = mapped_column(Integer)
+    sheet_count: Mapped[int | None] = mapped_column(Integer)
+    total_characters: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    total_words: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    raw_text: Mapped[str] = mapped_column(Text)
+    normalized_text: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    extractor_version: Mapped[str] = mapped_column(String(30))
+    ocr_engine: Mapped[str | None] = mapped_column(String(50))
+    ocr_languages: Mapped[str | None] = mapped_column(String(50))
+    confidence_score: Mapped[float | None]
+    processing_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    processing_completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class DocumentChunk(TimestampMixin, Base):
+    __tablename__ = "document_chunks"
+    __table_args__ = (
+        UniqueConstraint("extraction_id", "chunk_index", name="uq_chunks_extraction_index"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True
+    )
+    extraction_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_extractions.id", ondelete="CASCADE"), index=True
+    )
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    content: Mapped[str] = mapped_column(Text)
+    normalized_content: Mapped[str] = mapped_column(Text)
+    source_type: Mapped[str] = mapped_column(String(30), index=True)
+    page_number: Mapped[int | None] = mapped_column(Integer)
+    slide_number: Mapped[int | None] = mapped_column(Integer)
+    sheet_name: Mapped[str | None] = mapped_column(String(255))
+    cell_range: Mapped[str | None] = mapped_column(String(100))
+    paragraph_index: Mapped[int | None] = mapped_column(Integer)
+    table_index: Mapped[int | None] = mapped_column(Integer)
+    source_metadata: Mapped[dict[str, object]] = mapped_column("metadata", JSON, default=dict)
+    character_count: Mapped[int] = mapped_column(Integer)
+    word_count: Mapped[int] = mapped_column(Integer)
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
