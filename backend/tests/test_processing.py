@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -170,3 +171,61 @@ async def test_missing_file_marks_job_failed(
         job = await database.get(ProcessingJob, job_id)
         assert job and job.status == "failed"
         assert job.error_code == "FILE_NOT_FOUND"
+
+
+@pytest.mark.asyncio
+async def test_content_search_revision_conflict_and_restore(
+    client: AsyncClient,
+    database_factory: async_sessionmaker[AsyncSession],
+    tmp_path: Path,
+) -> None:
+    document_id, version_id, job_id = await _processing_fixture(database_factory, tmp_path)
+    await process_job(
+        job_id,
+        database_factory,
+        Settings(
+            document_storage_path=str(tmp_path),
+            document_chunk_size=200,
+            document_chunk_overlap=20,
+        ),
+    )
+    login = await client.post(
+        "/api/auth/login", json={"username": "admin", "password": "Admin123!Test"}
+    )
+    assert login.status_code == 200
+    csrf = client.cookies["csrf_token"]
+    chunks = await client.get(
+        f"/api/documents/{document_id}/versions/{version_id}/chunks?page_size=10"
+    )
+    assert chunks.status_code == 200, chunks.text
+    chunk = chunks.json()["items"][0]
+    search = await client.get(
+        f"/api/documents/{document_id}/versions/{version_id}/content/search",
+        params={"q": "worker"},
+    )
+    assert search.status_code == 200, search.text
+    assert search.json()["meta"]["total"] == 1
+    path = f"/api/documents/{document_id}/versions/{version_id}/chunks/{chunk['id']}"
+    first = await client.patch(
+        path,
+        json={"content": "Nội dung đã hiệu chỉnh", "expected_revision": 0},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert first.status_code == 200 and first.json()["revision_number"] == 1
+    conflict = await client.patch(
+        path,
+        json={"content": "Ghi đè cũ", "expected_revision": 0},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert conflict.status_code == 409
+    restored = await client.post(
+        f"{path}/restore-original",
+        params={"expected_revision": 1},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert restored.status_code == 200 and restored.json()["revision_number"] == 2
+    refreshed = await client.get(
+        f"/api/documents/{document_id}/versions/{version_id}/chunks?page_size=10"
+    )
+    assert refreshed.json()["items"][0]["content"] == chunk["original_content"]
+    assert refreshed.json()["items"][0]["revision_count"] == 2

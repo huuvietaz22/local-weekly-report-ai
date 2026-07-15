@@ -17,7 +17,11 @@ docker compose logs worker --tail 100
 Các giới hạn OCR/chunk/retry, ZIP Office, số sheet/hàng/cột/ô và CSV được cấu hình trong
 `.env.example`. File Office được kiểm tra ZIP bomb; ảnh và PDF có giới hạn pixel/trang.
 Không có dữ liệu nào được gửi lên cloud. Giai đoạn này không triển khai AI, embedding hay
-tìm kiếm ngữ nghĩa; giao diện theo dõi xử lý đầy đủ thuộc Giai đoạn 4C.
+tìm kiếm ngữ nghĩa.
+
+Giai đoạn 4C–4D bổ sung polling trạng thái job, tìm kiếm từ khóa cục bộ trong chunks và lưu
+lịch sử hiệu chỉnh mà không ghi đè bản trích xuất gốc. Sau khi Docker hoạt động, áp dụng
+`20260714_05` bằng lệnh migration ở trên rồi chạy `seed-development` để đồng bộ permission.
 
 Ứng dụng local-first để quản lý tài liệu công việc, timeline và tổng hợp báo cáo tuần. Repository hiện đang ở Giai đoạn 1: nền tảng FastAPI, Next.js, PostgreSQL/pgvector và Redis.
 

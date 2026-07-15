@@ -5,6 +5,7 @@ import { ApiError, apiFetch } from "@/lib/api";
 import type { DocumentItem, DocumentVersion } from "@/lib/types";
 import { AppHeader } from "./app-header";
 import { useAuth } from "./auth-provider";
+import { DocumentProcessingPanel } from "./document-processing-panel";
 
 export function DocumentDetail({ id }: { id: string }) {
   const { user, loading: authLoading } = useAuth();
@@ -158,12 +159,13 @@ export function DocumentDetail({ id }: { id: string }) {
               )}
             </div>
           </article>
-          <article className="list-card">
-            <h2>Xử lý nội dung</h2>
-            <p className="empty-state">
-              Chưa xử lý nội dung tài liệu. OCR và AI không thuộc giai đoạn này.
-            </p>
-          </article>
+          {item.current_version && user && (
+            <DocumentProcessingPanel
+              documentId={id}
+              versionId={item.current_version.id}
+              user={user}
+            />
+          )}
         </section>
         <section className="list-card">
           <h2>Lịch sử phiên bản</h2>

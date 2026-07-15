@@ -395,3 +395,39 @@ class DocumentChunk(TimestampMixin, Base):
     character_count: Mapped[int] = mapped_column(Integer)
     word_count: Mapped[int] = mapped_column(Integer)
     content_hash: Mapped[str] = mapped_column(String(64), index=True)
+
+
+class DocumentContentRevision(TimestampMixin, Base):
+    __tablename__ = "document_content_revisions"
+    __table_args__ = (
+        UniqueConstraint("chunk_id", "revision_number", name="uq_content_revisions_chunk_number"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True
+    )
+    extraction_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_extractions.id", ondelete="CASCADE"), index=True
+    )
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_chunks.id", ondelete="CASCADE"), index=True
+    )
+    source_type: Mapped[str] = mapped_column(String(30))
+    page_number: Mapped[int | None] = mapped_column(Integer)
+    slide_number: Mapped[int | None] = mapped_column(Integer)
+    sheet_name: Mapped[str | None] = mapped_column(String(255))
+    cell_range: Mapped[str | None] = mapped_column(String(100))
+    original_content: Mapped[str] = mapped_column(Text)
+    revised_content: Mapped[str] = mapped_column(Text)
+    revision_number: Mapped[int] = mapped_column(Integer)
+    revision_reason: Mapped[str | None] = mapped_column(String(500))
+    edited_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    edited_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    restored_from_revision_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("document_content_revisions.id", ondelete="SET NULL")
+    )
+    is_current: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)

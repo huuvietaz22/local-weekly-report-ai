@@ -188,3 +188,81 @@ export interface DocumentPage {
   items: DocumentItem[];
   meta: PageMeta;
 }
+
+export interface ProcessingJob {
+  id: string;
+  document_id: string;
+  document_version_id: string;
+  job_type: string;
+  status: string;
+  progress: number;
+  current_step: string;
+  attempt_count: number;
+  max_attempts: number;
+  queued_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  failed_at: string | null;
+  error_code: string | null;
+  error_message: string | null;
+  can_retry: boolean;
+  can_cancel: boolean;
+  updated_at: string;
+}
+export interface ProcessingStatus {
+  document_id: string;
+  version_id: string;
+  processing_status: string;
+  latest_job: ProcessingJob | null;
+}
+export interface DocumentChunk {
+  id: string;
+  chunk_index: number;
+  content: string;
+  original_content: string;
+  source_type: string;
+  page_number: number | null;
+  slide_number: number | null;
+  sheet_name: string | null;
+  cell_range: string | null;
+  paragraph_index: number | null;
+  table_index: number | null;
+  metadata: Record<string, unknown>;
+  character_count: number;
+  word_count: number;
+  content_hash: string;
+  is_revised: boolean;
+  revision_count: number;
+  last_edited_by: string | null;
+  last_edited_at: string | null;
+}
+export interface ChunkPage {
+  items: DocumentChunk[];
+  meta: PageMeta;
+}
+export interface ContentRevision {
+  id: string;
+  chunk_id: string;
+  revision_number: number;
+  original_content: string;
+  revised_content: string;
+  revision_reason: string | null;
+  edited_by: string;
+  edited_at: string;
+  restored_from_revision_id: string | null;
+  is_current: boolean;
+}
+export interface ContentSearchPage {
+  items: Array<{
+    chunk_id: string;
+    content: string;
+    match_start: number;
+    match_end: number;
+    source_type: string;
+    page_number: number | null;
+    slide_number: number | null;
+    sheet_name: string | null;
+    cell_range: string | null;
+  }>;
+  meta: PageMeta;
+}

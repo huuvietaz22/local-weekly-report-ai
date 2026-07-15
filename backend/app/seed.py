@@ -41,6 +41,13 @@ PERMISSIONS = {
     "document_types.manage": "Quan ly loai tai lieu.",
     "document_processing.read": "Xem ket qua xu ly tai lieu.",
     "document_processing.run": "Khoi dong va xu ly lai tai lieu.",
+    "document_processing.retry": "Thu lai xu ly tai lieu.",
+    "document_processing.cancel": "Huy tac vu xu ly tai lieu.",
+    "document_content.read": "Xem noi dung trich xuat.",
+    "document_content.search": "Tim kiem trong noi dung tai lieu.",
+    "document_content.update": "Chinh sua noi dung trich xuat.",
+    "document_content.revisions.read": "Xem lich su chinh sua noi dung.",
+    "document_content.revisions.restore": "Khoi phuc noi dung da chinh sua.",
 }
 
 ROLE_PERMISSIONS = {
@@ -66,6 +73,13 @@ ROLE_PERMISSIONS = {
         "document_types.read",
         "document_processing.read",
         "document_processing.run",
+        "document_processing.retry",
+        "document_processing.cancel",
+        "document_content.read",
+        "document_content.search",
+        "document_content.update",
+        "document_content.revisions.read",
+        "document_content.revisions.restore",
     },
     "Viewer": {
         "documents:read",
@@ -78,6 +92,8 @@ ROLE_PERMISSIONS = {
         "documents.download",
         "document_types.read",
         "document_processing.read",
+        "document_content.read",
+        "document_content.search",
     },
 }
 

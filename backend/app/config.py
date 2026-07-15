@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     xlsx_max_cells: int = 2_000_000
     csv_max_rows: int = 100_000
     csv_max_columns: int = 500
+    document_content_max_length: int = 100_000
+    document_search_max_query_length: int = 200
     backend_cors_origins: list[AnyHttpUrl] = Field(
         default_factory=lambda: [AnyHttpUrl("http://localhost:3000")]
     )

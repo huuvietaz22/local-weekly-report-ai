@@ -154,6 +154,29 @@ Tiêu chí hoàn thành: định dạng và MIME được kiểm tra; không pat
   cho PDF text, DOCX, XLSX, PPTX, TXT/Markdown/CSV và OCR ảnh. Giao diện đầy đủ để theo dõi,
   xem nội dung/chunks và retry được giữ cho Giai đoạn 4C.
 
+#### Giai đoạn 4C–4D — Theo dõi xử lý và hiệu chỉnh nội dung
+
+**Trạng thái ngày 15/07/2026:** Đã triển khai và kiểm chứng phần lõi backend, frontend,
+migration PostgreSQL và Docker Compose.
+
+- Bổ sung danh sách và hủy processing job, polling trạng thái thật, tiến trình, bước hiện tại,
+  số lần thử và lỗi đã chuẩn hóa.
+- Bổ sung tìm kiếm từ khóa trong nội dung trích xuất, lọc chunk theo nguồn, chỉnh sửa nội dung
+  theo optimistic revision, xem lịch sử, khôi phục revision và khôi phục bản trích xuất gốc.
+- Migration `20260714_05` tạo `document_content_revisions`; nội dung gốc trong
+  `document_chunks` không bị ghi đè và mỗi chunk chỉ có một revision hiện hành.
+- Bổ sung permission riêng cho đọc/tìm kiếm/chỉnh sửa/khôi phục nội dung và hủy/retry job;
+  mọi API chi tiết tiếp tục kiểm tra quyền tài liệu để chống IDOR.
+- Trang chi tiết tài liệu dùng API thật để polling, xem/tìm kiếm chunks và chỉnh sửa nội dung;
+  có cleanup timer khi rời trang, không dùng WebSocket, mock progress hay nội dung giả.
+- Đã chạy Prettier, ESLint, TypeScript, frontend production build và 12/12 frontend test.
+  Backend đạt Ruff format/lint, mypy strict và 26/26 pytest. PostgreSQL ở một Alembic head;
+  postgres, Redis, backend, worker và frontend chạy ổn định bằng Docker Compose.
+
+**Giới hạn còn lại:** hoàn thiện UI hủy job, phân trang, lịch sử/khôi phục revision; bổ sung
+test component/E2E, kiểm thử tải lớn và giám sát job bị kẹt. Các API tương ứng đã có nhưng
+chưa phải mọi thao tác đều được expose trên giao diện.
+
 Phạm vi: CRUD, assignee/dependency/evidence, import CSV/XLSX, list/Kanban/calendar/Gantt, cảnh báo hạn và phân quyền.
 
 Tiêu chí hoàn thành: validation ngày/trạng thái/tiến độ; import báo lỗi theo dòng; mọi màn hình dùng API thật và có loading/empty/error; test nghiệp vụ đạt.

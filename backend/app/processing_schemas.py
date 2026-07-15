@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.domain_schemas import PageMeta
 
@@ -22,6 +22,14 @@ class ProcessingJobResponse(BaseModel):
     failed_at: datetime | None
     error_code: str | None
     error_message: str | None
+    can_retry: bool = False
+    can_cancel: bool = False
+    updated_at: datetime
+
+
+class ProcessingJobPage(BaseModel):
+    items: list[ProcessingJobResponse]
+    meta: PageMeta
 
 
 class ProcessingStatusResponse(BaseModel):
@@ -60,8 +68,49 @@ class ChunkResponse(BaseModel):
     character_count: int
     word_count: int
     content_hash: str
+    original_content: str
+    is_revised: bool
+    revision_count: int
+    last_edited_by: uuid.UUID | None
+    last_edited_at: datetime | None
 
 
 class ChunkPage(BaseModel):
     items: list[ChunkResponse]
+    meta: PageMeta
+
+
+class ChunkUpdateRequest(BaseModel):
+    content: str = Field(min_length=1)
+    revision_reason: str | None = Field(default=None, max_length=500)
+    expected_revision: int = Field(ge=0)
+
+
+class RevisionResponse(BaseModel):
+    id: uuid.UUID
+    chunk_id: uuid.UUID
+    revision_number: int
+    original_content: str
+    revised_content: str
+    revision_reason: str | None
+    edited_by: uuid.UUID
+    edited_at: datetime
+    restored_from_revision_id: uuid.UUID | None
+    is_current: bool
+
+
+class SearchMatch(BaseModel):
+    chunk_id: uuid.UUID
+    content: str
+    match_start: int
+    match_end: int
+    source_type: str
+    page_number: int | None
+    slide_number: int | None
+    sheet_name: str | None
+    cell_range: str | None
+
+
+class SearchPage(BaseModel):
+    items: list[SearchMatch]
     meta: PageMeta
